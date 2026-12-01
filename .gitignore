@@ -1,0 +1,3 @@
+# Binaries built from cmd/
+/fake-mdvr
+*.test

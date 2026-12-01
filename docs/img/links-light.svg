@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-labelledby="links-light-title">
+<title id="links-light-title">Two TCP links on one recorder</title>
+<desc>A Howen recorder holds two separate TCP connections to the platform. The signal link registers with 0x1001, is answered with 0x4001, is subscribed with 0x4040 for status and 0x4050 for alarms, and then carries 0x1041 status frames, 0x1051 alarms and 0x0001 heartbeats. A media link registers with 0x1002, naming its purpose, and carries 0x0011 media packets: H.264 video, G.726 audio, file bytes or serial bytes. The session number is the only thing tying the two together.</desc>
+<defs>
+<marker id="links-light-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#0969da" stroke-width="1.5"/></marker>
+<marker id="links-light-warn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#bc4c00" stroke-width="1.5"/></marker>
+</defs>
+<rect x="0" y="0" width="1120" height="420" fill="#ffffff"/>
+<text x="40" y="34" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" text-anchor="start">Two TCP links on one recorder</text>
+<text x="1080" y="34" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="end">one signal link, one media link per purpose</text>
+<rect x="40" y="84" width="190" height="256" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="135" y="196" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">Howen ME</text>
+<text x="135" y="218" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">recorder</text>
+<rect x="890" y="84" width="190" height="256" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="985" y="207" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">platform</text>
+<rect x="260" y="84" width="600" height="112" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="276" y="106" fill="#0969da" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">signal link</text>
+<text x="276" y="128" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">0x1001  register, with the session the device chose   &gt;</text>
+<text x="276" y="146" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">&lt;   0x4001  err = 0</text>
+<text x="276" y="164" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">&lt;   0x4040  subscribe to status, 0x4050 to alarms</text>
+<text x="276" y="182" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">0x1041  status    0x1051  alarm    0x0001  heartbeat   &gt;</text>
+<line x1="230" y1="140.0" x2="258" y2="140.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#links-light-arrow)"/>
+<line x1="862" y1="140.0" x2="888" y2="140.0" stroke="#0969da" stroke-width="1.5" marker-end="url(#links-light-arrow)"/>
+<rect x="260" y="240" width="600" height="76" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="276" y="262" fill="#bc4c00" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">media link</text>
+<text x="276" y="284" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">0x1002  register, mt = live | playback | audio | file | serial   &gt;</text>
+<text x="276" y="302" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" text-anchor="start">0x0011  H.264 frames, G.726 audio, file bytes, serial bytes   &gt;</text>
+<line x1="230" y1="278.0" x2="258" y2="278.0" stroke="#bc4c00" stroke-width="1.5" marker-end="url(#links-light-arrow)"/>
+<line x1="862" y1="278.0" x2="888" y2="278.0" stroke="#bc4c00" stroke-width="1.5" marker-end="url(#links-light-arrow)"/>
+<text x="40" y="364" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">The session number the signal link established is the only thing tying the two connections together.</text>
+<text x="40" y="384" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">A recorder sends nothing but heartbeats until the server subscribes, and a link silent for 30 seconds counts as offline.</text>
+<text x="40" y="404" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">A live request expires after 300 seconds if no media link opens for it.</text>
+</svg>

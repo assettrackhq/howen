@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 462" width="1120" height="462" role="img" aria-labelledby="frame-light-title">
+<title id="frame-light-title">The H-protocol frame</title>
+<desc>An eight-byte header: the letter H, a version byte, a little-endian message type and a four-byte little-endian payload length, followed by exactly that many payload bytes. The protocol has no start flag, no escaping, no checksum and no sequence number. Message types are grouped by direction: 0x0000 to 0x0FFF both ways, 0x1000 to 0x3FFF device to server, 0x4000 to 0x6FFF server to device, 0x7000 and above unassigned.</desc>
+<defs>
+<marker id="frame-light-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#0969da" stroke-width="1.5"/></marker>
+<marker id="frame-light-warn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#bc4c00" stroke-width="1.5"/></marker>
+</defs>
+<rect x="0" y="0" width="1120" height="462" fill="#ffffff"/>
+<text x="40" y="34" fill="#1f2328" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" text-anchor="start">The H-protocol frame</text>
+<text x="1080" y="34" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" text-anchor="end">eight-byte header, little-endian throughout</text>
+<rect x="40" y="100" width="60" height="64" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="70.0" y="130.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">'H'</text>
+<text x="70.0" y="150.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">0x48</text>
+<rect x="100" y="100" width="60" height="64" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="130.0" y="130.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">ver</text>
+<text x="130.0" y="150.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">0x01</text>
+<rect x="160" y="100" width="120" height="64" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="220.0" y="130.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">type</text>
+<text x="220.0" y="150.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">uint16 LE</text>
+<rect x="280" y="100" width="240" height="64" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="400.0" y="130.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">length</text>
+<text x="400.0" y="150.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">uint32 LE</text>
+<rect x="520" y="100" width="560" height="64" rx="5" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="800.0" y="130.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">payload</text>
+<text x="800.0" y="150.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">exactly N bytes</text>
+<line x1="40" y1="82" x2="40" y2="94" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="40" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0</text>
+<line x1="100" y1="82" x2="100" y2="94" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="100" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">1</text>
+<line x1="160" y1="82" x2="160" y2="94" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="160" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">2</text>
+<line x1="280" y1="82" x2="280" y2="94" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="280" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">4</text>
+<line x1="520" y1="82" x2="520" y2="94" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="520" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">8</text>
+<text x="1080" y="74" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="end">8 + N</text>
+<line x1="400" y1="204" x2="400" y2="172" stroke="#59636e" stroke-width="1.5"/>
+<text x="400" y="224" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">four bytes wide, and the payload alone: a corrupt length can ask</text>
+<text x="400" y="242" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">for four gigabytes with nothing in the frame to contradict it</text>
+<rect x="40" y="270" width="1040" height="46" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+<text x="560" y="299" fill="#bc4c00" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle">No start flag. No escaping. No checksum. No sequence number. The letter H is the entire sync pattern.</text>
+<text x="40" y="358" fill="#59636e" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">Types are grouped by direction, and an answer mirrors its request with the direction nibble swapped</text>
+<rect x="40" y="372" width="252" height="54" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="166.0" y="397.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0x0000-0x0FFF</text>
+<text x="166.0" y="417.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">both ways</text>
+<rect x="300" y="372" width="252" height="54" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="426.0" y="397.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0x1000-0x3FFF</text>
+<text x="426.0" y="417.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">device to server</text>
+<rect x="560" y="372" width="252" height="54" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="686.0" y="397.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0x4000-0x6FFF</text>
+<text x="686.0" y="417.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">server to device</text>
+<rect x="820" y="372" width="252" height="54" rx="5" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="946.0" y="397.0" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0x7000 and above</text>
+<text x="946.0" y="417.0" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">unassigned</text>
+</svg>

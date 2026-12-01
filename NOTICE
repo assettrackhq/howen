@@ -1,0 +1,22 @@
+howen
+Copyright 2026 Asset Track
+
+This product includes software developed at Asset Track
+(https://github.com/assettrackhq).
+
+The protocol described in docs/PROTOCOL.md and implemented here was documented from
+Howen's own English specification and quick-start guide, which an integrator published in
+the public repository Cale-Torino/MDVR without a licence. Neither document is distributed
+with this library and no text from either is copied into it: the implementation was
+written from the described behaviour, and the one real status frame printed in the
+quick-start was decoded from scratch to check that reading.
+
+One independent implementation was read as a second opinion on the same documents, not as
+a source of code:
+
+  - peuanthinsan/ops-panel (MIT), a Node gateway whose codec reads the 8-byte envelope and
+    the status frame the same way this library does. Nothing was translated from it.
+
+The vendor's own closed DeviceSDK was not unpacked and is not used.
+
+This library has no dependencies.

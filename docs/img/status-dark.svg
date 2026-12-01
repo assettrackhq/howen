@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400" role="img" aria-labelledby="status-dark-title">
+<title id="status-dark-title">A status frame is a mask and the blocks whose bits are set</title>
+<desc>A 0x1041 status frame begins with a counted session string, a six-byte device timestamp and a sixteen-bit content mask, then carries one block for each bit the mask sets, in bit order. Bits 0 to 10 are sizeable from published sources, except bit 4, fuel, which is not implemented and has no documented size. Bits 11 and above have unknown sizes, so decoding stops at the first of them, reports how many bytes were left unread, and still returns every block before it.</desc>
+<defs>
+<marker id="status-dark-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#4493f8" stroke-width="1.5"/></marker>
+<marker id="status-dark-warn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M 1 1 L 7 4 L 1 7" fill="none" stroke="#db6d28" stroke-width="1.5"/></marker>
+</defs>
+<rect x="0" y="0" width="1120" height="400" fill="#0d1117"/>
+<text x="40" y="34" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" text-anchor="start">A status frame is a mask and the blocks whose bits are set</text>
+<text x="1080" y="34" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" text-anchor="end">0x1041</text>
+<rect x="40" y="72" width="80" height="58" rx="5" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="80.0" y="99.0" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">len</text>
+<text x="80.0" y="119.0" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">1 B</text>
+<rect x="120" y="72" width="200" height="58" rx="5" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="220.0" y="99.0" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">session</text>
+<text x="220.0" y="119.0" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">N B</text>
+<rect x="320" y="72" width="120" height="58" rx="5" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="380.0" y="99.0" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">time</text>
+<text x="380.0" y="119.0" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">6 B</text>
+<rect x="440" y="72" width="110" height="58" rx="5" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="495.0" y="99.0" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">mask</text>
+<text x="495.0" y="119.0" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" text-anchor="middle">2 B</text>
+<rect x="550" y="72" width="530" height="58" rx="5" fill="#161b22" stroke="#3d444d" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="815.0" y="106.0" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="middle">blocks, in bit order</text>
+<line x1="495" y1="130" x2="495" y2="140" stroke="#4493f8" stroke-width="1.5"/>
+<line x1="40" y1="140" x2="1040" y2="140" stroke="#4493f8" stroke-width="1.5"/>
+<line x1="40" y1="140" x2="40" y2="146" stroke="#4493f8" stroke-width="1.5"/>
+<line x1="1040" y1="140" x2="1040" y2="146" stroke="#4493f8" stroke-width="1.5"/>
+<rect x="40" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="70.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">0</text>
+<text x="70.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">loc</text>
+<rect x="105" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="135.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">1</text>
+<text x="135.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">gsen</text>
+<rect x="170" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="200.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">2</text>
+<text x="200.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">basic</text>
+<rect x="235" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="265.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">3</text>
+<text x="265.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">mod</text>
+<rect x="300" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#3d444d" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="330.0" y="171" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">4</text>
+<text x="330.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">fuel</text>
+<rect x="365" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="395.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">5</text>
+<text x="395.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">net</text>
+<rect x="430" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="460.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">6</text>
+<text x="460.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">wifi</text>
+<rect x="495" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="525.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">7</text>
+<text x="525.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">disk</text>
+<rect x="560" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="590.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">8</text>
+<text x="590.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">alrm</text>
+<rect x="625" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="655.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">9</text>
+<text x="655.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">temp</text>
+<rect x="690" y="150" width="60" height="52" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="720.0" y="171" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">10</text>
+<text x="720.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">stat</text>
+<rect x="755" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="785.0" y="171" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">11</text>
+<text x="785.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">ibtn</text>
+<rect x="820" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="850.0" y="171" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">12</text>
+<text x="850.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">can</text>
+<rect x="885" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="915.0" y="171" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">13</text>
+<text x="915.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">pwr</text>
+<rect x="950" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="980.0" y="171" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">14</text>
+<text x="980.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">drv</text>
+<rect x="1015" y="150" width="60" height="52" rx="4" fill="#0d1117" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="1045.0" y="171" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="middle">15</text>
+<text x="1045.0" y="189" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle">bt</text>
+<text x="40" y="226" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">bit 4, fuel, is in the mask and is not implemented in any published version: it has no documented size at all</text>
+<rect x="40" y="246" width="188" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="134.0" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">location</text>
+<text x="134.0" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">26 B</text>
+<rect x="228" y="246" width="79" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="267.5" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">g-sensor</text>
+<text x="267.5" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">11 B</text>
+<rect x="307" y="246" width="64" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="339.0" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">basic</text>
+<text x="339.0" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">4 B</text>
+<rect x="371" y="246" width="64" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="403.0" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">modules</text>
+<text x="403.0" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">8 B</text>
+<rect x="435" y="246" width="64" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="467.0" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">network</text>
+<text x="467.0" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">5 B</text>
+<rect x="499" y="246" width="101" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="549.5" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">wifi</text>
+<text x="549.5" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">14 B</text>
+<rect x="600" y="246" width="79" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="639.5" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">disks</text>
+<text x="639.5" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">11 B</text>
+<rect x="679" y="246" width="87" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="722.5" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">alarm</text>
+<text x="722.5" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">12 B</text>
+<rect x="766" y="246" width="87" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="809.5" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">climate</text>
+<text x="809.5" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">12 B</text>
+<rect x="853" y="246" width="72" height="56" rx="4" fill="#121d2f" stroke="#4493f8" stroke-width="1.5"/>
+<text x="889.0" y="269" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">stats</text>
+<text x="889.0" y="287" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">10 B</text>
+<rect x="925" y="246" width="155" height="56" rx="4" fill="#2b1a0d" stroke="#db6d28" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1002.5" y="269" fill="#db6d28" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" text-anchor="middle">bit 11 and up</text>
+<text x="1002.5" y="287" fill="#db6d28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">size unknown</text>
+<line x1="1002.5" y1="332" x2="1002.5" y2="306" stroke="#db6d28" stroke-width="1.5" marker-end="url(#status-dark-warn)"/>
+<text x="1080" y="352" fill="#db6d28" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="end">decoding stops at the first unknown bit</text>
+<text x="1080" y="370" fill="#db6d28" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="end">and reports how many bytes went unread</text>
+<text x="40" y="352" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">A block whose bit is clear is absent entirely, so nothing in the frame has a fixed offset</text>
+<text x="40" y="370" fill="#9198a1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="start">and everything decoded before the unknown bit is still returned.</text>
+</svg>
