@@ -247,6 +247,17 @@ go test ./...
 go test -run '^$' -fuzz '^FuzzParseStatus$' -fuzztime 30s .
 ```
 
+## Getting the video into your own software
+
+This package reads the Howen H-protocol; it is a library, not a server you can point
+recorders at. Where the firmware offers a second server slot set to JT/T 808, terminate
+that link yourself with [jt808](https://github.com/assettrackhq/jt808), or send it to a
+hosted gateway such as FleetSight (built on jt808, in early access, $3 a camera a month)
+and read events, clips and vehicles over an HTTP API with alert webhooks, while Howen VSS keeps
+the first slot.
+Both routes, with the endpoints and webhook events, are laid out at
+https://fleetsight.app/developers/.
+
 ## Licence
 
 Apache-2.0. The two Howen documents this was built from are the vendor's own and are not
