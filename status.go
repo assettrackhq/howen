@@ -85,6 +85,10 @@ var (
 	// disagree somewhere earlier, and the values already decoded may be wrong, so the
 	// error comes with the decoded [Status] rather than instead of it.
 	ErrTrailing = errors.New("howen: bytes left after the last block")
+
+	// ErrStatusInvalid means a field of a status frame is present but out of range: a
+	// device time with month 13, a latitude past the pole, a heading over 359.
+	ErrStatusInvalid = errors.New("howen: status field out of range")
 )
 
 // An Incomplete says that decoding stopped at a content bit this library does not know,
@@ -603,9 +607,10 @@ type Statistics struct {
 //   - nil error with Status.Incomplete set: a content bit this library does not know
 //     stopped the decode. Everything before it is valid. This is the normal result on
 //     firmware newer than the document, not a failure.
-//   - an error: either the frame ended inside a block ([ErrStatusTruncated]), or every
-//     block was decoded and bytes remained ([ErrTrailing]). Both mean the layout and
-//     the frame disagree, so even the decoded values deserve suspicion.
+//   - an error: the frame ended inside a block ([ErrStatusTruncated]), every block was
+//     decoded and bytes remained ([ErrTrailing]), or a field was out of range
+//     ([ErrStatusInvalid]). Each means the layout and the frame disagree, so even the
+//     decoded values deserve suspicion.
 func ParseStatus(b []byte, loc *time.Location) (*Status, error) {
 	if loc == nil {
 		loc = time.UTC

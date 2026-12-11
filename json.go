@@ -2,6 +2,7 @@ package howen
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -51,10 +52,15 @@ func numeric(b []byte) (digits string, base int, negative, present bool, err err
 	case '+':
 		s = s[1:]
 	}
+	base = 10
 	if len(s) > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X') {
-		return s[2:], 16, negative, true, nil
+		s, base = s[2:], 16
 	}
-	return s, 10, negative, true, nil
+	// ParseInt takes a sign of its own, so "--5" and "0x-5" would reach it as "-5".
+	if s != "" && (s[0] == '-' || s[0] == '+') {
+		return "", 0, false, false, fmt.Errorf("howen: %q is not a number: second sign", b)
+	}
+	return s, base, negative, true, nil
 }
 
 // parseInt reads an integer field in any of the forms the protocol writes one.
@@ -143,6 +149,9 @@ func (v *Float64) UnmarshalJSON(b []byte) error {
 	f, err := strconv.ParseFloat(s, 64)
 	if err != nil {
 		return fmt.Errorf("howen: %s is not a number: %w", b, err)
+	}
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return fmt.Errorf("howen: %s is not a finite number", b)
 	}
 	*v = Float64(f)
 	return nil

@@ -49,8 +49,9 @@ func FuzzParseStatus(f *testing.F) {
 		if st == nil {
 			t.Fatal("a nil Status, which the documentation rules out")
 		}
-		if err != nil && !errors.Is(err, ErrStatusTruncated) && !errors.Is(err, ErrTrailing) {
-			t.Fatalf("error %v, which is neither of the two the documentation names", err)
+		if err != nil && !errors.Is(err, ErrStatusTruncated) && !errors.Is(err, ErrTrailing) &&
+			!errors.Is(err, ErrStatusInvalid) {
+			t.Fatalf("error %v, which is none of the three the documentation names", err)
 		}
 		// Whatever came back has to be safe to read, errors and all.
 		_ = st.Content.String()
@@ -112,8 +113,8 @@ func FuzzParseMedia(f *testing.F) {
 	f.Fuzz(func(t *testing.T, payload []byte) {
 		p, err := ParseMedia(payload, nil)
 		if err != nil {
-			if !errors.Is(err, ErrShortMedia) {
-				t.Fatalf("error %v, want ErrShortMedia", err)
+			if !errors.Is(err, ErrShortMedia) && !errors.Is(err, ErrMediaTime) {
+				t.Fatalf("error %v, want ErrShortMedia or ErrMediaTime", err)
 			}
 			return
 		}

@@ -82,16 +82,33 @@ func (c *cursor) addr4() netip.Addr {
 	return netip.AddrFrom4([4]byte(v))
 }
 
+// invalid records a field whose bytes are present but cannot be what they claim.
+func (c *cursor) invalid(format string, args ...any) {
+	if c.err == nil {
+		c.err = fmt.Errorf("%w: %s at offset %d", ErrStatusInvalid, fmt.Sprintf(format, args...), c.i)
+	}
+}
+
 // time6 reads a six-byte device timestamp: year since 2000, month, day, hour, minute,
 // second, each a plain byte. They are binary, not BCD, which the one real capture
 // settles: the year byte is 0x12 for 2018, and the second byte 0x20 for 32 seconds.
+//
+// A field out of range fails the cursor with [ErrStatusInvalid]: time.Date would
+// normalise month 13 into January of the next year and hide the corruption.
 func (c *cursor) time6() time.Time {
 	v := c.take(6)
 	if v == nil {
 		return time.Time{}
 	}
-	return time.Date(2000+int(v[0]), time.Month(v[1]), int(v[2]),
-		int(v[3]), int(v[4]), int(v[5]), 0, c.loc)
+	year, month, day := 2000+int(v[0]), time.Month(v[1]), int(v[2])
+	// The day is checked in UTC so that a zone's skipped hour cannot move it.
+	if month < time.January || month > time.December ||
+		day < 1 || time.Date(year, month, day, 0, 0, 0, 0, time.UTC).Day() != day ||
+		v[3] > 23 || v[4] > 59 || v[5] > 59 {
+		c.invalid("device time %d-%d-%d %d:%d:%d", year, v[1], v[2], v[3], v[4], v[5])
+		return time.Time{}
+	}
+	return time.Date(year, month, day, int(v[3]), int(v[4]), int(v[5]), 0, c.loc)
 }
 
 // remaining is how many bytes are left unread.
@@ -120,16 +137,26 @@ func (c *cursor) location() *Location {
 		loc.Altitude = -loc.Altitude
 	}
 	loc.Accuracy = c.u16()
-	loc.Longitude = degreesMinutes(c.u8(), c.u32(), info&west != 0)
-	loc.Latitude = degreesMinutes(c.u8(), c.u32(), info&south != 0)
+	loc.Longitude = c.degreesMinutes("longitude", 180, info&west != 0)
+	loc.Latitude = c.degreesMinutes("latitude", 90, info&south != 0)
 	loc.HasMileage = info&mileage != 0
+	if loc.Heading > 359 {
+		c.invalid("heading %d", loc.Heading)
+	}
 	return loc
 }
 
-// degreesMinutes turns the protocol's split coordinate into decimal degrees. Minutes
-// arrive multiplied by ten thousand, and sixty of them make a degree, hence 600000.
-func degreesMinutes(deg uint8, minutes uint32, negative bool) float64 {
+// degreesMinutes reads the protocol's split coordinate, a degree byte and a four-byte
+// minute count, as decimal degrees. Minutes arrive multiplied by ten thousand, and
+// sixty of them make a degree, hence 600000. A minute count of a whole degree or more,
+// or a coordinate past limit degrees, fails the cursor with [ErrStatusInvalid].
+func (c *cursor) degreesMinutes(axis string, limit float64, negative bool) float64 {
+	deg, minutes := c.u8(), c.u32()
 	v := float64(deg) + float64(minutes)/600000
+	if minutes >= 600000 || v > limit {
+		c.invalid("%s %d degrees %d minutes", axis, deg, minutes)
+		return 0
+	}
 	if negative {
 		return -v
 	}

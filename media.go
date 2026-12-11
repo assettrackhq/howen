@@ -24,6 +24,16 @@ const MediaHeaderLen = 12
 // hold what it claims to.
 var ErrShortMedia = errors.New("howen: media payload shorter than its header")
 
+// ErrMediaTime means a media packet's timestamp is outside the years 2000 to 2100. A
+// recorder with no clock set reports a date near 1970, and a corrupt field reports
+// anything at all.
+var ErrMediaTime = errors.New("howen: media timestamp outside 2000 to 2100")
+
+var (
+	earliestMedia = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
+	latestMedia   = time.Date(2101, 1, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
+)
+
 // A MediaKind is the media type inside a media packet.
 type MediaKind uint16
 
@@ -95,6 +105,10 @@ func (p MediaPacket) EndOfFile() bool { return len(p.Data) == 0 }
 // ParseMedia decodes a [MediaData] payload. The returned data aliases payload, and loc
 // is only the zone the timestamp is reported in, since the timestamp itself is absolute;
 // nil means UTC.
+//
+// A timestamp outside 2000 to 2100 returns [ErrMediaTime], except on a [MediaFileData]
+// packet: recorders send whatever they like there, the end-of-file packet included, so
+// the packet decodes and its Time is left zero.
 func ParseMedia(payload []byte, loc *time.Location) (MediaPacket, error) {
 	if loc == nil {
 		loc = time.UTC
@@ -102,11 +116,17 @@ func ParseMedia(payload []byte, loc *time.Location) (MediaPacket, error) {
 	if len(payload) < MediaHeaderLen {
 		return MediaPacket{}, fmt.Errorf("%w: %d bytes", ErrShortMedia, len(payload))
 	}
-	ms := binary.LittleEndian.Uint64(payload[4:12])
-	return MediaPacket{
+	p := MediaPacket{
 		Kind:    MediaKind(binary.LittleEndian.Uint16(payload[0:2])),
 		Channel: int(binary.LittleEndian.Uint16(payload[2:4])),
-		Time:    time.UnixMilli(int64(ms)).In(loc),
 		Data:    payload[MediaHeaderLen:],
-	}, nil
+	}
+	ms := binary.LittleEndian.Uint64(payload[4:12])
+	switch {
+	case ms >= uint64(earliestMedia) && ms < uint64(latestMedia):
+		p.Time = time.UnixMilli(int64(ms)).In(loc)
+	case p.Kind != MediaFileData:
+		return MediaPacket{}, fmt.Errorf("%w: %d ms", ErrMediaTime, ms)
+	}
+	return p, nil
 }
