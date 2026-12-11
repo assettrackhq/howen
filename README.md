@@ -117,6 +117,30 @@ reserved. There is **no secret, no signature and no challenge anywhere in the pr
 so a device number is a label and never proof: anything that can open a socket can claim
 one. Keep the access control above this library.
 
+## What the caller has to do
+
+This library is a codec: it holds no socket, no goroutine and no timer, so everything that
+belongs to a connection belongs to the code that owns it. A server built on it needs three
+things the library cannot supply.
+
+- **Set a read deadline** before every `FrameReader.Next` (`conn.SetReadDeadline`) and
+  renew it as frames arrive. `Next` blocks until a frame is complete, so a device that
+  sends a header and stops holds the goroutine, and the memory read so far, for as long as
+  the connection stays open.
+- **Recover from a panic per connection**, with `defer recover()` at the top of the
+  goroutine that serves one. No input is known to make a decoder panic, and the fuzz
+  targets keep it that way, but one bad frame should cost one connection and not the
+  process.
+- **Refuse unknown devices before reading payloads.** The first frame on a link is
+  registration, and the only thing known about a sender at that point is a number it
+  chose. Check it against the devices you serve, close the connection on a miss, and
+  read nothing larger than a registration until it passes. `MaxPayload` bounds one frame,
+  not a connection's worth of them.
+
+The decoders cap what they allocate, so a small body cannot ask for a large slice:
+`MaxFiles` bounds a file search answer and `MaxChannels` a channel list, and `FrameReader`
+grows its buffer with the bytes that arrive rather than with the length a header declares.
+
 ## Status: a bitmask and the blocks whose bits are set
 
 `0x1041` is a session, a timestamp, a sixteen-bit content mask, and then the blocks the
@@ -231,7 +255,8 @@ it came from, so the frame can be reused the moment it returns.
 The decoders read bytes that arrive over the public internet from devices nobody controls,
 and the protocol has no checksum, so a length field is the only thing saying where a frame
 ends. Every block is bounds-checked through one sticky-error cursor, every length is capped
-at `MaxPayload`, and no input returns a panic. A frame that does not add up returns an error
+at `MaxPayload`, every list at `MaxFiles` or `MaxChannels`, a status field out of range is
+`ErrStatusInvalid`, and no input returns a panic. A frame that does not add up returns an error
 saying where it stopped, never a half-decoded value with no warning.
 
 The golden fixture under `testdata/` is the real frame, replayed through the framing and

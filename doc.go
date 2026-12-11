@@ -20,6 +20,15 @@
 // input returns a panic. A frame that does not add up returns an error that says where
 // it stopped, never a half-decoded value with no warning.
 //
+// # What the caller has to do
+//
+// The package holds no socket, goroutine or timer, so connection hygiene is the caller's.
+// Set a read deadline before every [FrameReader.Next], because it blocks until a frame is
+// complete. Recover from a panic per connection, so that one bad frame costs one
+// connection and not the process. And refuse unknown devices before reading payloads: a
+// device number is a label the sender chose, and [MaxPayload] bounds one frame, not the
+// number of them.
+//
 // # Version tolerance
 //
 // The published document is V2.6, from December 2017, and devices in the field are

@@ -1,6 +1,7 @@
 package howen
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -126,8 +127,18 @@ func Resync(buf []byte) int {
 type FrameReader struct {
 	r      io.Reader
 	header [HeaderLen]byte
-	buf    []byte
+	buf    bytes.Buffer
 }
+
+const (
+	// prealloc is the payload size up to which a declared length is trusted enough to
+	// allocate before the bytes arrive.
+	prealloc = 64 << 10
+
+	// retain is the largest buffer a FrameReader keeps between frames. One big media
+	// frame must not leave a connection holding that much for the rest of its life.
+	retain = 1 << 20
+)
 
 // NewFrameReader wraps r. Give it a *bufio.Reader if r is a bare connection.
 func NewFrameReader(r io.Reader) *FrameReader {
@@ -153,12 +164,21 @@ func (fr *FrameReader) Next() (Frame, error) {
 	if length > MaxPayload {
 		return Frame{}, fmt.Errorf("%w: %s declares %d bytes", ErrPayloadTooLarge, t, length)
 	}
-	if int64(cap(fr.buf)) < length {
-		fr.buf = make([]byte, length)
+	// The length is the sender's claim, so the buffer grows with the bytes that arrive
+	// and not with the number the header asks for.
+	if fr.buf.Cap() > retain {
+		fr.buf = bytes.Buffer{}
 	}
-	payload := fr.buf[:length]
-	if _, err := io.ReadFull(fr.r, payload); err != nil {
+	fr.buf.Reset()
+	if length <= prealloc {
+		fr.buf.Grow(int(length))
+	}
+	if n, err := io.CopyN(&fr.buf, fr.r, length); err != nil {
+		if err == io.EOF && n > 0 {
+			err = io.ErrUnexpectedEOF
+		}
 		return Frame{}, err
 	}
+	payload := fr.buf.Bytes()
 	return Frame{Type: t, Payload: payload}, nil
 }

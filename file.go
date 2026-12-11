@@ -1,11 +1,26 @@
 package howen
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 )
+
+const (
+	// MaxChannels is the most channels a [ChannelList] holds, and the highest channel
+	// number it accepts. Howen ME recorders have eight or sixteen inputs at most.
+	MaxChannels = 64
+
+	// MaxFiles is the most files a [FileList] decodes. A search page far larger than any
+	// recorder sends is still refused, so a small body cannot ask for an unbounded slice.
+	MaxFiles = 10000
+)
+
+// ErrTooMany means a list in a JSON body is longer than the cap for its type.
+var ErrTooMany = errors.New("howen: list longer than its cap")
 
 // A FileType is the ft field: what kind of file a search, a transfer or a notification
 // is about.
@@ -56,26 +71,45 @@ func (f FileType) MarshalJSON() ([]byte, error) { return quoteDecimal(int64(f)),
 type ChannelList []int
 
 // UnmarshalJSON reads the semicolon-separated form. Empty entries are skipped rather
-// than treated as an error: "1;2;" has appeared in the wild.
+// than treated as an error: "1;2;" has appeared in the wild. A list longer than
+// [MaxChannels] returns [ErrTooMany], and a channel outside 1 to [MaxChannels] is an
+// error.
 func (l *ChannelList) UnmarshalJSON(b []byte) error {
 	s, err := unquote(b)
 	if err != nil {
 		return err
 	}
 	var out ChannelList
-	for _, field := range strings.Split(s, ";") {
+	for rest := s; rest != ""; {
+		var field string
+		field, rest, _ = strings.Cut(rest, ";")
 		field = strings.TrimSpace(field)
 		if field == "" {
 			continue
 		}
+		if len(out) == MaxChannels {
+			return fmt.Errorf("%w: more than %d channels", ErrTooMany, MaxChannels)
+		}
 		n, err := strconv.Atoi(field)
 		if err != nil {
-			return fmt.Errorf("howen: %q is not a channel list: %w", s, err)
+			return fmt.Errorf("howen: %q is not a channel list: %w", truncate(s), err)
+		}
+		if n < 1 || n > MaxChannels {
+			return fmt.Errorf("howen: channel %d is outside 1 to %d", n, MaxChannels)
 		}
 		out = append(out, n)
 	}
 	*l = out
 	return nil
+}
+
+// truncate shortens a value copied into an error message.
+func truncate(s string) string {
+	const limit = 64
+	if len(s) > limit {
+		return s[:limit] + "..."
+	}
+	return s
 }
 
 // MarshalJSON writes the semicolon-separated form.
@@ -162,7 +196,8 @@ type FileInfo struct {
 // it as a single object, so this type takes either and always yields a slice.
 type FileList []FileInfo
 
-// UnmarshalJSON accepts an array of files, a single file object, or nothing.
+// UnmarshalJSON accepts an array of files, a single file object, or nothing. An array
+// is decoded one element at a time and stops with [ErrTooMany] at [MaxFiles].
 func (l *FileList) UnmarshalJSON(b []byte) error {
 	s := strings.TrimSpace(string(b))
 	switch {
@@ -170,9 +205,9 @@ func (l *FileList) UnmarshalJSON(b []byte) error {
 		*l = nil
 		return nil
 	case strings.HasPrefix(s, "["):
-		var out []FileInfo
-		if err := json.Unmarshal(b, &out); err != nil {
-			return fmt.Errorf("howen: decoding file list: %w", err)
+		out, err := decodeFiles(b)
+		if err != nil {
+			return err
 		}
 		*l = out
 		return nil
@@ -184,6 +219,28 @@ func (l *FileList) UnmarshalJSON(b []byte) error {
 		*l = FileList{one}
 		return nil
 	}
+}
+
+func decodeFiles(b []byte) (FileList, error) {
+	dec := json.NewDecoder(bytes.NewReader(b))
+	if _, err := dec.Token(); err != nil { // the opening bracket
+		return nil, fmt.Errorf("howen: decoding file list: %w", err)
+	}
+	var out FileList
+	for dec.More() {
+		if len(out) == MaxFiles {
+			return nil, fmt.Errorf("%w: more than %d files", ErrTooMany, MaxFiles)
+		}
+		var fi FileInfo
+		if err := dec.Decode(&fi); err != nil {
+			return nil, fmt.Errorf("howen: decoding file list: %w", err)
+		}
+		out = append(out, fi)
+	}
+	if _, err := dec.Token(); err != nil { // the closing bracket
+		return nil, fmt.Errorf("howen: decoding file list: %w", err)
+	}
+	return out, nil
 }
 
 // A FileSearchAnswer is the body of a [FileSearchResult] frame, one page of an answer.
