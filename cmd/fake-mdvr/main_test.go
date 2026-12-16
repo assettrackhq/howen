@@ -192,9 +192,10 @@ func TestStatusUnknownBlock(t *testing.T) {
 
 func TestAlarmTrigger(t *testing.T) {
 	d := testDevice()
+	d.alarmBlock = howen.ContentLocation
 	start := base.Add(offset)
 
-	alarm, err := howen.ParseAlarm(d.alarmPayload(start, time.Time{}), time.UTC)
+	alarm, err := howen.ParseAlarm(d.alarmPayload(start, time.Time{}))
 	if err != nil {
 		t.Fatalf("ParseAlarm: %v", err)
 	}
@@ -225,7 +226,7 @@ func TestAlarmTrigger(t *testing.T) {
 	// The trailing block is handed back as bytes because its layout depends on the
 	// subscription. This one is a status frame, so the library can read it back.
 	if len(alarm.Status) == 0 {
-		t.Fatal("no status block: the simulator appends one unless -no-alarm-block is set")
+		t.Fatal("no status block: the alarm subscription asked for location")
 	}
 	status, err := howen.ParseStatus(alarm.Status, time.UTC)
 	if err != nil {
@@ -242,7 +243,7 @@ func TestAlarmEnd(t *testing.T) {
 	start := base.Add(offset)
 	end := start.Add(90 * time.Second)
 
-	alarm, err := howen.ParseAlarm(d.alarmPayload(start, end), time.UTC)
+	alarm, err := howen.ParseAlarm(d.alarmPayload(start, end))
 	if err != nil {
 		t.Fatalf("ParseAlarm: %v", err)
 	}
@@ -290,5 +291,34 @@ func near(t *testing.T, what string, got, want, tolerance float64) {
 	t.Helper()
 	if math.Abs(got-want) > tolerance {
 		t.Errorf("%s = %v, want %v", what, got, want)
+	}
+}
+
+func TestAlarmBlockFollowsSubscription(t *testing.T) {
+	d := testDevice()
+	alarm, err := howen.ParseAlarm(d.alarmPayload(base.Add(offset), time.Time{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(alarm.Status) != 0 {
+		t.Errorf("%d bytes of status after an alarm subscription that asked for none", len(alarm.Status))
+	}
+}
+
+func TestRefusesOtherSessions(t *testing.T) {
+	d := testDevice()
+	frame := func(tp howen.Type, body string) howen.Frame {
+		return howen.Frame{Type: tp, Payload: []byte(body)}
+	}
+	sub := `{"ss":"` + d.cfg.session + `","ct":"0x0001"}`
+	if err := d.handle(frame(howen.StatusSubscribe, sub)); err == nil {
+		t.Error("a subscription before registration was accepted")
+	}
+	if err := d.handle(frame(howen.RegisterAck, `{"ss":"other","err":"0"}`)); err == nil {
+		t.Error("a registration answer for another session was accepted")
+	}
+	d.registered = true
+	if err := d.handle(frame(howen.AlarmSubscribe, `{"ss":"other","ct":"0x0001"}`)); err == nil {
+		t.Error("an alarm subscription for another session was accepted")
 	}
 }

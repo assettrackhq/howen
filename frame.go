@@ -97,8 +97,10 @@ func ParseFrame(buf []byte) (f Frame, n int, err error) {
 
 // Resync returns where the next frame could begin after one that did not parse, or -1
 // if nothing in buf could. It searches from buf[1:], so it always moves forward, and it
-// skips an H whose version byte or type rules it out. An H in the last three bytes of
-// buf cannot be ruled out yet and is returned as a candidate: read more and try again.
+// skips an H that whatever of its header is already in buf rules out: the version byte,
+// the type's direction, a length over MaxPayload. An H too close to the end of buf for
+// those bytes to be there cannot be ruled out yet and is returned as a candidate: read
+// more and try again.
 //
 // Resynchronising is a guess, not a recovery. The protocol has no checksum, so a byte
 // inside a payload can look exactly like a header, and the only real confirmation is
@@ -108,13 +110,14 @@ func Resync(buf []byte) int {
 		if buf[i] != ID {
 			continue
 		}
-		if len(buf)-i < 4 {
-			return i
-		}
-		if buf[i+1] != Version {
+		h := buf[i:]
+		if len(h) > 1 && h[1] != Version {
 			continue
 		}
-		if Type(binary.LittleEndian.Uint16(buf[i+2:i+4])).Direction() == Reserved {
+		if len(h) >= 4 && Type(binary.LittleEndian.Uint16(h[2:4])).Direction() == Reserved {
+			continue
+		}
+		if len(h) >= HeaderLen && int64(binary.LittleEndian.Uint32(h[4:8])) > MaxPayload {
 			continue
 		}
 		return i
@@ -173,8 +176,10 @@ func (fr *FrameReader) Next() (Frame, error) {
 	if length <= prealloc {
 		fr.buf.Grow(int(length))
 	}
-	if n, err := io.CopyN(&fr.buf, fr.r, length); err != nil {
-		if err == io.EOF && n > 0 {
+	if _, err := io.CopyN(&fr.buf, fr.r, length); err != nil {
+		// A header that promised bytes makes any end of stream a truncation; a clean EOF
+		// belongs only between frames, where ReadFull above reports it.
+		if err == io.EOF {
 			err = io.ErrUnexpectedEOF
 		}
 		return Frame{}, err

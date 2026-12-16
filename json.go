@@ -1,6 +1,8 @@
 package howen
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"math"
 	"strconv"
@@ -20,17 +22,22 @@ import (
 // anything this library computes.
 
 // unquote strips one layer of JSON string quoting, leaving a bare token alone. Escapes
-// are handled, because a Windows path in a file name arrives with doubled backslashes.
+// are JSON's, not Go's: a Windows path arrives with doubled backslashes and a Unix one
+// may arrive with every slash escaped. A token without a backslash is copied once rather
+// than decoded, so a long value costs its own size and no more.
 func unquote(b []byte) (string, error) {
-	s := strings.TrimSpace(string(b))
-	if len(s) >= 2 && s[0] == '"' && s[len(s)-1] == '"' {
-		v, err := strconv.Unquote(s)
-		if err != nil {
-			return "", fmt.Errorf("howen: malformed JSON string %s: %w", s, err)
-		}
-		return strings.TrimSpace(v), nil
+	t := bytes.TrimSpace(b)
+	if len(t) < 2 || t[0] != '"' || t[len(t)-1] != '"' {
+		return string(t), nil
 	}
-	return s, nil
+	if bytes.IndexByte(t, '\\') < 0 {
+		return strings.TrimSpace(string(t[1 : len(t)-1])), nil
+	}
+	var v string
+	if err := json.Unmarshal(t, &v); err != nil {
+		return "", fmt.Errorf("howen: malformed JSON string %s: %w", truncate(string(t)), err)
+	}
+	return strings.TrimSpace(v), nil
 }
 
 // numeric splits a token into the digits to parse, their base and a sign, and reports
@@ -69,12 +76,13 @@ func parseInt(b []byte) (int64, error) {
 	if err != nil || !present {
 		return 0, err
 	}
+	// The sign goes back in before parsing, so the most negative int64 stays in range.
+	if negative {
+		digits = "-" + digits
+	}
 	v, err := strconv.ParseInt(digits, base, 64)
 	if err != nil {
 		return 0, fmt.Errorf("howen: %s is not a number: %w", b, err)
-	}
-	if negative {
-		v = -v
 	}
 	return v, nil
 }
@@ -184,9 +192,7 @@ func (v *String) UnmarshalJSON(b []byte) error {
 }
 
 // MarshalJSON writes the quoted string.
-func (v String) MarshalJSON() ([]byte, error) {
-	return []byte(strconv.Quote(string(v))), nil
-}
+func (v String) MarshalJSON() ([]byte, error) { return json.Marshal(string(v)) }
 
 // String returns the text.
 func (v String) String() string { return string(v) }

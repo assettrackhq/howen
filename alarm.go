@@ -1,18 +1,23 @@
 package howen
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // ErrShortAlarm means an alarm frame ends before the lengths written inside it say it
 // should. The frame is damaged or is laid out differently from what this library expects.
 var ErrShortAlarm = errors.New("howen: alarm frame ends inside its own envelope")
+
+// ErrNoEvent is returned by [ParseAlarm] for an alarm whose JSON is not an object or has
+// no ec field to say what the alarm is. Reading it as code zero would report an alarm
+// the recorder never raised.
+var ErrNoEvent = errors.New("howen: alarm carries no event code")
 
 // An EventCode is the ec field of an alarm: what happened. It is the part of this
 // protocol that has moved furthest since the document was published, so treat an unknown
@@ -141,6 +146,11 @@ func (e *Event) UnmarshalJSON(b []byte) error {
 		return nil
 	}
 	code, sub, composite := strings.Cut(s, "_")
+	// The tolerant parser reads an empty part as zero, which would turn "30_" into a
+	// sub-code of zero; a composite code needs both of its numbers.
+	if composite && (missing(code) || missing(sub)) {
+		return fmt.Errorf("howen: event code %q lacks a part", s)
+	}
 	var c EventCode
 	if err := jsonUint([]byte(code), 16, &c); err != nil {
 		return err
@@ -153,6 +163,11 @@ func (e *Event) UnmarshalJSON(b []byte) error {
 		e.HasSub = true
 	}
 	return nil
+}
+
+func missing(part string) bool {
+	part = strings.TrimSpace(part)
+	return part == "" || part == "null"
 }
 
 // MarshalJSON writes the composite form when there is a sub-code and the plain quoted
@@ -302,11 +317,11 @@ func (a *Alarm) Triggered() bool { return a.End.Empty() }
 //	5+N     M     the JSON object
 //	5+N+M   R     a binary status block, or nothing
 //
-// loc reads the timestamps inside the JSON, nil meaning UTC. The returned Alarm holds no
-// reference to b.
-func ParseAlarm(b []byte, loc *time.Location) (*Alarm, error) {
-	if loc == nil {
-		loc = time.UTC
+// The timestamps inside the JSON stay as the recorder wrote them: resolve them with
+// [Clock.In] and the recorder's zone. The returned Alarm holds no reference to b.
+func ParseAlarm(b []byte) (*Alarm, error) {
+	if len(b) > MaxPayload {
+		return nil, fmt.Errorf("%w: alarm of %d bytes", ErrPayloadTooLarge, len(b))
 	}
 	if len(b) < 1 {
 		return nil, fmt.Errorf("%w: empty payload", ErrShortAlarm)
@@ -324,15 +339,31 @@ func ParseAlarm(b []byte, loc *time.Location) (*Alarm, error) {
 		return a, fmt.Errorf("%w: JSON declares %d bytes, %d left",
 			ErrShortAlarm, length, len(rest))
 	}
-	if length > MaxPayload {
-		return a, fmt.Errorf("%w: JSON declares %d bytes", ErrPayloadTooLarge, length)
-	}
 	a.JSON = append(json.RawMessage(nil), rest[:length]...)
 	if tail := rest[length:]; len(tail) > 0 {
 		a.Status = append([]byte(nil), tail...)
+	}
+	if t := bytes.TrimSpace(a.JSON); len(t) == 0 || t[0] != '{' {
+		return a, fmt.Errorf("%w: JSON is not an object", ErrNoEvent)
+	}
+	var probe struct {
+		Event json.RawMessage `json:"ec"`
+	}
+	if err := json.Unmarshal(a.JSON, &probe); err != nil {
+		return a, fmt.Errorf("howen: decoding alarm: %w", err)
+	}
+	if ec, err := unquote(probe.Event); err != nil || missing(ec) {
+		return a, fmt.Errorf("%w: ec is %s", ErrNoEvent, orAbsent(probe.Event))
 	}
 	if err := json.Unmarshal(a.JSON, a); err != nil {
 		return a, fmt.Errorf("howen: decoding alarm: %w", err)
 	}
 	return a, nil
+}
+
+func orAbsent(raw json.RawMessage) string {
+	if raw == nil {
+		return "absent"
+	}
+	return string(raw)
 }

@@ -126,6 +126,23 @@ func TestResync(t *testing.T) {
 	}
 }
 
+func TestResyncRulesOut(t *testing.T) {
+	good, err := AppendFrame(nil, StatusData, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oversized := []byte{0xff, ID, Version, 0x41, 0x10, 0xff, 0xff, 0xff, 0xff}
+	if got := Resync(append(oversized, good...)); got != len(oversized) {
+		t.Errorf("resync found %d past an oversized length, want %d", got, len(oversized))
+	}
+	if got := Resync([]byte{0xff, ID, 0x02}); got != -1 {
+		t.Errorf("resync found %d at a wrong version byte, want -1", got)
+	}
+	if got := Resync([]byte{0xff, ID}); got != 1 {
+		t.Errorf("resync found %d at a lone H, want 1", got)
+	}
+}
+
 func TestFrameReader(t *testing.T) {
 	var stream []byte
 	for _, body := range []string{"first", "second", ""} {

@@ -137,9 +137,12 @@ func TestFrameReaderDropsLargeBuffer(t *testing.T) {
 
 func TestFrameReaderEndOfStream(t *testing.T) {
 	frame, _ := AppendFrame(nil, Heartbeat, []byte("payload"))
-	// Nothing after the header reads as a clean end; part of a payload does not.
-	if _, err := NewFrameReader(bytes.NewReader(frame[:HeaderLen])).Next(); err != io.EOF {
-		t.Errorf("header only gave %v, want io.EOF", err)
+	// A clean end falls between frames; a header that promised bytes and got none is cut.
+	if _, err := NewFrameReader(bytes.NewReader(nil)).Next(); err != io.EOF {
+		t.Errorf("empty stream gave %v, want io.EOF", err)
+	}
+	if _, err := NewFrameReader(bytes.NewReader(frame[:HeaderLen])).Next(); err != io.ErrUnexpectedEOF {
+		t.Errorf("header only gave %v, want io.ErrUnexpectedEOF", err)
 	}
 	if _, err := NewFrameReader(bytes.NewReader(frame[:HeaderLen+3])).Next(); err != io.ErrUnexpectedEOF {
 		t.Errorf("partial payload gave %v, want io.ErrUnexpectedEOF", err)

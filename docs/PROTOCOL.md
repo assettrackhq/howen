@@ -350,40 +350,45 @@ specification.*
 
 ### Event codes
 
-V2.6 lists codes 0 to 22. Firmware in the field does not stop there:
+The codes count from 1. Navixy and pilot-telematics publish the same numbering for 1 to
+22, and the constants in `alarm.go` follow it; an earlier reading of V2.6 as a list from
+0 put every code one or more places off, with over speed at 5 and SOS at 21. No capture
+in this repository raises an alarm, so the table rests on those two integrators until one
+does. *Unconfirmed on the wire.*
 
 | `ec` | Event | Source |
 |---|---|---|
-| 0 | Video loss | V2.6 |
-| 1 | Motion detection | V2.6 |
-| 2 | Video blind | V2.6 |
-| 3 | Input trigger | V2.6 |
-| 4 | Door — **carries a sub-code**: 0 closed, 1 panic button, 2 front door, 3 middle door, 4 rear door | V2.6 + later |
-| 5 | Over speed | V2.6 |
-| 6 | Low speed | V2.6 |
-| 7 | Acceleration | V2.6 |
-| 8 | Braking | V2.6 |
-| 9 | Turning | V2.6 |
-| 10 | Impact | V2.6 |
-| 11 | Tilt | V2.6 |
-| 12 | Temperature | V2.6 |
-| 13 | Humidity | V2.6 |
-| 14 | Disk error | V2.6 |
-| 15 | Disk full | V2.6 |
-| 16 | Power | V2.6 |
-| 17 | Geofence | V2.6 |
-| 18 | Route | V2.6 |
-| 19 | Fatigue driving | V2.6 |
-| 20 | Parking timeout | V2.6 |
-| 21 | SOS | V2.6 |
-| 22 | Card | V2.6 |
-| 23 | iButton | Later firmware |
-| 24–29 | Fuel, mileage, maintenance, passenger counting and related | Later firmware |
+| 1 | Video loss | Navixy, pilot-telematics |
+| 2 | Motion detection | Navixy, pilot-telematics |
+| 3 | Video blind | Navixy, pilot-telematics |
+| 4 | Input trigger — **carries a sub-code**: 1 panic button, 2 front door, 3 middle door, 4 rear door | Navixy, pilot-telematics |
+| 5 | Emergency | Navixy, pilot-telematics |
+| 6 | Low speed | Navixy, pilot-telematics |
+| 7 | Over speed | Navixy, pilot-telematics |
+| 8 | Low temperature | Navixy, pilot-telematics |
+| 9 | High temperature | Navixy, pilot-telematics |
+| 10 | Humidity | Navixy, pilot-telematics |
+| 11 | Overtime stop | Navixy, pilot-telematics |
+| 12 | Acceleration | Navixy, pilot-telematics |
+| 13 | Geofence | Navixy, pilot-telematics |
+| 14 | Route | Navixy, pilot-telematics |
+| 15 | Abnormal door | Navixy, pilot-telematics |
+| 16 | Storage | Navixy, pilot-telematics |
+| 17 | Fatigue driving | Navixy, pilot-telematics |
+| 18 | Fuel | Navixy, pilot-telematics |
+| 19 | Abnormal ACC | Navixy, pilot-telematics |
+| 20 | GPS module fault | Navixy, pilot-telematics |
+| 21 | Front panel opened | Navixy, pilot-telematics |
+| 22 | Card swiped | Navixy, pilot-telematics |
+| 29 | Passenger counting | Later firmware |
 | **30** | **The whole DMS and ADAS set, under one code with a sub-code** | Later firmware |
 | 31 | ACC on | Later firmware |
 | 43 | Trip end | Later firmware |
 | 44 | GPS restored | Later firmware |
-| 768, 769 | Platform notifications | Later firmware |
+| 768, 769 | Trip and upgrade notifications | Later firmware |
+
+Code 0 names nothing. An alarm whose `ec` is missing or empty is refused by `ParseAlarm`
+with `ErrNoEvent` rather than read as zero.
 
 `ec` = 30 is the important one: everything a driver-facing camera reports — phone use,
 smoking, eyes off the road, yawning, no seat belt, no driver, forward collision, lane

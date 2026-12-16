@@ -203,3 +203,21 @@ func TestClock(t *testing.T) {
 		t.Errorf("nil location gave %s, want the same clock read as UTC", utc)
 	}
 }
+
+func TestStringEscapes(t *testing.T) {
+	var s String
+	if err := json.Unmarshal([]byte(`"\/aé😀"`), &s); err != nil || s != "/aé😀" {
+		t.Errorf("JSON escapes gave %q, %v", s, err)
+	}
+	out, err := json.Marshal(String("a\x01b"))
+	if err != nil || !json.Valid(out) {
+		t.Errorf("a control character marshalled to %s, %v", out, err)
+	}
+}
+
+func TestInt64Bounds(t *testing.T) {
+	var v Int64
+	if err := json.Unmarshal([]byte(`"-9223372036854775808"`), &v); err != nil || v != -1<<63 {
+		t.Errorf("the most negative int64 gave %d, %v", v, err)
+	}
+}

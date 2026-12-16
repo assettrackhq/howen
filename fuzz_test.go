@@ -91,7 +91,7 @@ func FuzzParseAlarm(f *testing.F) {
 	f.Add(alarmPayload("28081102", `{"ec":"16","det":{"num":"sd1","st":"3"}}`, []byte{1, 2, 3}))
 	f.Add([]byte{0xff})
 	f.Fuzz(func(t *testing.T, payload []byte) {
-		a, err := ParseAlarm(payload, time.UTC)
+		a, err := ParseAlarm(payload)
 		if err == nil && a == nil {
 			t.Fatal("a nil Alarm with no error")
 		}
