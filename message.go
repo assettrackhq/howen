@@ -259,6 +259,24 @@ type Ack struct {
 	Code    Errno  `json:"err"`
 }
 
+// UnmarshalJSON refuses an answer without a code. Zero means success, so an absent or
+// empty err read as zero would turn a malformed answer into an accepted one.
+func (a *Ack) UnmarshalJSON(b []byte) error {
+	type ack Ack // shed this method, keep the tags
+	var v struct {
+		ack
+		Code json.RawMessage `json:"err"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return err
+	}
+	if code, err := unquote(v.Code); err != nil || code == "" || code == "null" {
+		return fmt.Errorf("howen: answer carries no err code: %s", b)
+	}
+	*a = Ack(v.ack)
+	return json.Unmarshal(v.Code, &a.Code)
+}
+
 // A StatusSubscription is the body of a [StatusSubscribe] frame. Nothing arrives before
 // it: a recorder that has registered and been accepted sends nothing but heartbeats
 // until the server asks for content, and the mask says which blocks it will then send.

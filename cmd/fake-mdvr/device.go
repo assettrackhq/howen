@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net"
@@ -19,10 +20,13 @@ type device struct {
 	conn    net.Conn
 	started time.Time
 
-	// mu guards the two subscriptions, which the read loop sets and the timers read.
-	mu      sync.Mutex
-	content howen.Content
-	alarms  bool
+	// mu guards the registration and the two subscriptions, which the read loop sets
+	// and the timers read.
+	mu         sync.Mutex
+	registered bool
+	content    howen.Content
+	alarms     bool
+	alarmBlock howen.Content
 
 	// writes serialises the frames the timers and the read loop both send.
 	writes sync.Mutex
@@ -119,15 +123,24 @@ func (d *device) handle(frame howen.Frame) error {
 		if err := json.Unmarshal(frame.Payload, &ack); err != nil {
 			return err
 		}
+		if err := d.mine(ack.Session); err != nil {
+			return err
+		}
 		if err := ack.Code.Err(); err != nil {
 			return err
 		}
+		d.mu.Lock()
+		d.registered = true
+		d.mu.Unlock()
 		log.Printf("registration accepted, session %s", ack.Session)
 		return nil
 
 	case howen.StatusSubscribe:
 		var sub howen.StatusSubscription
 		if err := json.Unmarshal(frame.Payload, &sub); err != nil {
+			return err
+		}
+		if err := d.subscribable(sub.Session); err != nil {
 			return err
 		}
 		// A recorder sends the blocks it has, not the ones it was asked for, and
@@ -147,10 +160,14 @@ func (d *device) handle(frame howen.Frame) error {
 		if err := json.Unmarshal(frame.Payload, &sub); err != nil {
 			return err
 		}
+		if err := d.subscribable(sub.Session); err != nil {
+			return err
+		}
 		d.mu.Lock()
 		d.alarms = true
+		d.alarmBlock = sub.Content & howen.ContentSupported
 		d.mu.Unlock()
-		log.Print("alarm subscription accepted")
+		log.Printf("alarm subscription accepted, status block %s", sub.Content)
 		return d.send(howen.AlarmSubscribeAck, d.ack())
 
 	case howen.FileSearch:
@@ -215,6 +232,33 @@ func (d *device) subscription() howen.Content {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.content
+}
+
+// alarmBlockMask is the status mask the alarm subscription asked to carry with each alarm.
+func (d *device) alarmBlockMask() howen.Content {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.alarmBlock
+}
+
+// mine refuses a message for another link's session. A recorder that took it would let a
+// server that mixes up its sessions pass every test.
+func (d *device) mine(session string) error {
+	if session != d.cfg.session {
+		return fmt.Errorf("server sent session %q on the link of session %q", session, d.cfg.session)
+	}
+	return nil
+}
+
+// subscribable refuses a subscription before registration or for another session.
+func (d *device) subscribable(session string) error {
+	d.mu.Lock()
+	registered := d.registered
+	d.mu.Unlock()
+	if !registered {
+		return errors.New("server subscribed before accepting the registration")
+	}
+	return d.mine(session)
 }
 
 // alarmsWanted reports whether the server has subscribed to alarms.

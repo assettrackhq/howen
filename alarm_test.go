@@ -33,7 +33,7 @@ func TestParseAlarmDriving(t *testing.T) {
 	tail := []byte{0x21, 0x00, 0xff, 0x01}
 	payload := alarmPayload("28081102", body, tail)
 
-	a, err := ParseAlarm(payload, time.UTC)
+	a, err := ParseAlarm(payload)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ func TestParseAlarmDriving(t *testing.T) {
 func TestParseAlarmEnd(t *testing.T) {
 	const body = `{"st":"2018-09-14 11:03:30","et":"2018-09-14 11:04:02","ec":"7",` +
 		`"det":{"vt":"96","tt":"90"}}`
-	a, err := ParseAlarm(alarmPayload("28081102", body, nil), nil)
+	a, err := ParseAlarm(alarmPayload("28081102", body, nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,14 +121,14 @@ func TestParseAlarmShort(t *testing.T) {
 	whole := alarmPayload("28081102", body, nil)
 	// Every prefix that cannot hold the envelope the frame itself describes.
 	for n := 0; n < 1+len("28081102")+4; n++ {
-		if _, err := ParseAlarm(whole[:n], nil); !errors.Is(err, ErrShortAlarm) {
+		if _, err := ParseAlarm(whole[:n]); !errors.Is(err, ErrShortAlarm) {
 			t.Errorf("%d bytes gave %v, want ErrShortAlarm", n, err)
 		}
 	}
 	// A JSON length longer than the bytes that follow it: the session still decodes,
 	// which is why an Alarm comes back with the error.
 	truncated := whole[:len(whole)-3]
-	a, err := ParseAlarm(truncated, nil)
+	a, err := ParseAlarm(truncated)
 	if !errors.Is(err, ErrShortAlarm) {
 		t.Errorf("a short JSON body gave %v, want ErrShortAlarm", err)
 	}
@@ -138,7 +138,7 @@ func TestParseAlarmShort(t *testing.T) {
 }
 
 func TestParseAlarmBadJSON(t *testing.T) {
-	a, err := ParseAlarm(alarmPayload("28081102", `{"ec":`, nil), nil)
+	a, err := ParseAlarm(alarmPayload("28081102", `{"ec":`, nil))
 	if err == nil {
 		t.Fatal("a truncated object decoded without an error")
 	}
@@ -189,5 +189,39 @@ func TestEventForms(t *testing.T) {
 	}
 	if got := EventCode(500).String(); got != "event 500" {
 		t.Errorf("an unnamed code prints as %q", got)
+	}
+}
+
+func TestParseAlarmEscapedPath(t *testing.T) {
+	a, err := ParseAlarm(alarmPayload("s", `{"ec":"30_33","pa":"\/mnt\/sd1\/a.jpg"}`, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Snapshot != "/mnt/sd1/a.jpg" {
+		t.Errorf("snapshot %q, want /mnt/sd1/a.jpg", a.Snapshot)
+	}
+}
+
+func TestParseAlarmNeedsEvent(t *testing.T) {
+	for _, body := range []string{`{}`, `null`, `[]`, `{"ec":""}`, `{"ec":null}`} {
+		if _, err := ParseAlarm(alarmPayload("s", body, nil)); !errors.Is(err, ErrNoEvent) {
+			t.Errorf("%s gave %v, want ErrNoEvent", body, err)
+		}
+	}
+	for _, body := range []string{`{"ec":"30_"}`, `{"ec":"_33"}`, `{"ec":"30_null"}`} {
+		if _, err := ParseAlarm(alarmPayload("s", body, nil)); err == nil {
+			t.Errorf("%s decoded, want an error", body)
+		}
+	}
+	a, err := ParseAlarm(alarmPayload("s", `{"ec":"30_0"}`, nil))
+	if err != nil || !a.Event.HasSub || a.Event.Sub != 0 {
+		t.Errorf(`"30_0" gave %+v, %v`, a, err)
+	}
+}
+
+func TestParseAlarmTooLarge(t *testing.T) {
+	b := alarmPayload("s", `{"ec":"7"}`, make([]byte, MaxPayload))
+	if _, err := ParseAlarm(b); !errors.Is(err, ErrPayloadTooLarge) {
+		t.Errorf("an oversized alarm gave %v, want ErrPayloadTooLarge", err)
 	}
 }

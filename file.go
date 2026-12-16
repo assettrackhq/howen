@@ -118,7 +118,7 @@ func (l ChannelList) MarshalJSON() ([]byte, error) {
 	for i, ch := range l {
 		fields[i] = strconv.Itoa(ch)
 	}
-	return []byte(strconv.Quote(strings.Join(fields, ";"))), nil
+	return json.Marshal(strings.Join(fields, ";"))
 }
 
 // String writes the list the way the protocol does.
@@ -153,7 +153,7 @@ func (l *StorageList) UnmarshalJSON(b []byte) error {
 
 // MarshalJSON writes the semicolon-separated form.
 func (l StorageList) MarshalJSON() ([]byte, error) {
-	return []byte(strconv.Quote(strings.Join(l, ";"))), nil
+	return json.Marshal(strings.Join(l, ";"))
 }
 
 // A FileSearchRequest is the body of a [FileSearch] frame: what has the recorder got on

@@ -209,10 +209,14 @@ func (d *device) alarmPayload(start, end time.Time) []byte {
 	if d.cfg.noAlarmBlock {
 		return b
 	}
-	// What this block holds depends on the ei field of the subscription, which the
-	// document explains only as whether the status information carries a session
-	// number. This one sends the same bytes as a status frame, session and all.
-	return append(b, d.statusPayload(now, d.subscription()|howen.ContentLocation)...)
+	// The blocks are the ones the alarm subscription's ct asked for. Its ei field is
+	// explained only as whether the status information carries a session number, and
+	// no public source shows the variant without one, so this always sends the session.
+	mask := d.alarmBlockMask()
+	if mask == 0 {
+		return b
+	}
+	return append(b, d.statusPayload(now, mask)...)
 }
 
 // float renders a reading the way a recorder writes one, quoted unless the flag says

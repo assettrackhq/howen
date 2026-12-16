@@ -120,7 +120,7 @@ func serve(conn net.Conn) {
 			}
 
 		case howen.AlarmData:
-			alarm, err := howen.ParseAlarm(frame.Payload, zone)
+			alarm, err := howen.ParseAlarm(frame.Payload)
 			if err != nil {
 				log.Print(err)
 				continue

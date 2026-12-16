@@ -264,3 +264,22 @@ func TestFileNotificationWithoutSession(t *testing.T) {
 		t.Errorf("decoded as %+v", n)
 	}
 }
+
+func TestAckNeedsCode(t *testing.T) {
+	for _, in := range []string{`{"ss":"1"}`, `{"ss":"1","err":null}`, `{"ss":"1","err":""}`} {
+		var a Ack
+		if err := json.Unmarshal([]byte(in), &a); err == nil {
+			t.Errorf("%s decoded to %+v, want an error", in, a)
+		}
+	}
+	for _, in := range []string{`{"ss":"1","err":"0"}`, `{"ss":"1","err":0}`} {
+		var a Ack
+		if err := json.Unmarshal([]byte(in), &a); err != nil || a.Session != "1" || !a.Code.OK() {
+			t.Errorf("%s gave %+v, %v", in, a, err)
+		}
+	}
+	var a Ack
+	if err := json.Unmarshal([]byte(`{"ss":"1","err":"4"}`), &a); err != nil || a.Code != CodeDeviceBusy {
+		t.Errorf("a busy answer gave %+v, %v", a, err)
+	}
+}

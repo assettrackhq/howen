@@ -80,7 +80,7 @@ for {
 		}
 
 	case howen.AlarmData:
-		alarm, err := howen.ParseAlarm(frame.Payload, zone)
+		alarm, err := howen.ParseAlarm(frame.Payload)
 		if err != nil {
 			return err
 		}
